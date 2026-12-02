@@ -44,6 +44,8 @@ npm run build
 npm run test:e2e
 ```
 
+Per il packaging desktop usa `npm run package:win --workspace @onair/desktop` su Windows e `npm run package:linux --workspace @onair/desktop` su Linux. I due target vanno generati sul rispettivo sistema operativo.
+
 Un comando ancora non configurato o privo di test non costituisce una verifica: segnalalo esplicitamente.
 
 ## Struttura del progetto

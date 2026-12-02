@@ -34,7 +34,7 @@ if (process.env.ONAIR_USER_DATA_DIR !== undefined) {
 }
 
 async function runPiWorker(): Promise<SmokeResult> {
-  const child = spawn(resolveNodeRuntimePath(), [resolvePiWorkerPath()], {
+  const child = spawn(resolveNodeRuntimePath(process.resourcesPath, app.isPackaged), [resolvePiWorkerPath()], {
     env: { ...process.env, PI_OFFLINE: "1" },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -92,7 +92,7 @@ async function startDesktop(): Promise<void> {
   const providerManager = new SdkPiProviderManager({
     agentDir: join(app.getPath("userData"), "pi"),
     deviceId: initialConfiguration.deviceId,
-    nodePath: resolveNodeRuntimePath(),
+    nodePath: resolveNodeRuntimePath(process.resourcesPath, app.isPackaged),
   });
   const application = new DesktopApplication({
     configurationStore: store,

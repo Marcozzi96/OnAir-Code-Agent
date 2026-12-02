@@ -10,13 +10,17 @@
     "test:e2e": "npm run build --workspace @onair/core --workspace @onair/pi-adapter --workspace @onair/server --workspace @onair/web && npm run build && playwright test",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "electron .",
-    "package:spike": "npm run build --workspace @onair/core --workspace @onair/pi-adapter --workspace @onair/server --workspace @onair/web && npm run build && electron-builder --win dir"
+    "package:spike": "npm run build --workspace @onair/core --workspace @onair/pi-adapter --workspace @onair/server --workspace @onair/web && npm run build && electron-builder --win dir",
+    "package:win": "npm run build --workspace @onair/core --workspace @onair/pi-adapter --workspace @onair/server --workspace @onair/web && npm run build && electron-builder --win nsis --x64",
+    "package:linux": "npm run build --workspace @onair/core --workspace @onair/pi-adapter --workspace @onair/server --workspace @onair/web && npm run build && electron-builder --linux AppImage --x64"
   },
   "build": {
     "appId": "dev.onair.desktop",
     "productName": "OnAir",
     "asar": false,
     "npmRebuild": false,
+    "afterPack": "./scripts/package-runtime.mjs",
+    "icon": "../web/public/icons/icon-512.png",
     "directories": {
       "output": "out"
     },
@@ -32,8 +36,19 @@
     ],
     "win": {
       "target": [
-        "dir"
+        "nsis"
       ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false
+    },
+    "linux": {
+      "executableName": "onair",
+      "target": [
+        "AppImage"
+      ],
+      "category": "Development"
     }
   },
   "devDependencies": {

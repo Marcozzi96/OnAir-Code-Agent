@@ -210,6 +210,8 @@ Ogni comportamento viene implementato con il ciclo red-green-refactor definito i
 
 **Uscita:** MVP installabile e verificato su Windows e almeno una distribuzione Linux supportata.
 
+**Stato:** packaging implementato; end-to-end in corso. `package:win` genera un installer NSIS Windows x64 per utente e `package:linux` genera un'AppImage Linux x64. L'hook `afterPack` scarica il runtime Node 26 della piattaforma di destinazione e lo colloca in `resources/node-runtime`; pi e la build web restano inclusi. Su Windows sono stati verificati installazione, avvio della copia installata, disinstallazione, smoke SDK ed E2E completo con provider OpenAI-compatibile locale. L'AppImage è stata generata nativamente in Ubuntu 24.04 WSL; l'eseguibile Electron estratto ha completato la smoke avviando il runtime Node 26.14.0 e il worker pi inclusi. Restano le prove con provider esterni, il flusso conversazionale completo su Linux desktop e la conferma manuale dell'installazione PWA su un dispositivo della tailnet.
+
 ## 6. Criteri di accettazione del MVP
 
 Il MVP è accettabile quando un utente può:
@@ -241,8 +243,7 @@ Il MVP è accettabile quando un utente può:
 
 Le seguenti decisioni non bloccano il proseguimento delle milestone:
 
-- Formato degli installer e distribuzioni Linux supportate inizialmente, da confermare entro M7.
-- Ottimizzazione ASAR e firma dei pacchetti, da affrontare nel packaging finale di M7.
+- Ottimizzazione ASAR e firma dei pacchetti, ancora da affrontare prima della distribuzione pubblica.
 
 ## 9. Decisioni tecniche registrate
 
@@ -250,7 +251,8 @@ Le seguenti decisioni non bloccano il proseguimento delle milestone:
 - Linguaggio e build: TypeScript 7 in modalità strict ed ECMAScript modules.
 - Test di unità, contratto e spike: `node:test`, con esecuzione diretta dei sorgenti TypeScript tramite Node.js. Gli scenari browser usano Playwright 1.65.2 e Chromium contro il server reale con adapter fake; lo scenario desktop avvia Electron con pi reale e un provider OpenAI-compatibile locale. `npm run test:e2e` esegue le build necessarie e avvia i test dalla radice.
 - Integrazione pi: `@earendil-works/pi-coding-agent` 1.7.0. Lo spike SDK verifica avvio, eventi, persistenza, elenco e riapertura delle sessioni; lo spike RPC verifica una conferma `extension_ui_request`/`extension_ui_response`. L'adapter userà quindi RPC per il runtime interattivo e le API SDK per le sessioni.
-- Desktop: Electron 45.6.0 ed electron-builder 26.18.0. La prova `package:spike` genera e avvia un'applicazione Windows unpacked con Node 26 e pi inclusi. `asar: false` è una semplificazione limitata allo spike. La procedura guidata usa HTML/CSS/TypeScript locali, preload IPC con `contextIsolation` e `nodeIntegration: false`, `qrcode` 1.5.4 e il provider manager di `pi-adapter`; la build web viene copiata in `resources/web`.
+- Desktop: Electron 45.6.0 ed electron-builder 26.18.0. La prova `package:spike` genera e avvia un'applicazione Windows unpacked con Node 26 e pi inclusi. `asar: false` resta una semplificazione del MVP per mantenere direttamente eseguibili SDK e worker. La procedura guidata usa HTML/CSS/TypeScript locali, preload IPC con `contextIsolation` e `nodeIntegration: false`, `qrcode` 1.5.4 e il provider manager di `pi-adapter`; la build web viene copiata in `resources/web`.
+- Packaging: `package:win` su Windows produce NSIS x64 con installazione per utente; `package:linux` su Linux produce AppImage x64. Il target Linux va compilato su Linux perché electron-builder crea symlink non sempre consentiti su Windows. L'hook `scripts/package-runtime.mjs` installa in una directory temporanea il pacchetto `node-win-x64` o `node-linux-x64` alla stessa versione 26.14.0 e copia soltanto l'eseguibile necessario in `resources/node-runtime`.
 - Web: Lit 3.3.3 e Vite 8.4.1. La PWA usa manifest e service worker espliciti; la cache contiene soltanto app shell e asset statici, mai token, pairing, API, conversazioni o risposte AI.
 - Server: API HTTP basate su `node:http`, WebSocket tramite `ws` 8.23.1 e distribuzione della build web da `webRoot` (predefinito `apps/web/dist`). Il coordinatore serializza i comandi, mantiene lo snapshot condiviso e ignora gli eventi tardivi delle sessioni sostituite; il pairing e le associazioni restano in memoria e vengono invalidati a ogni riavvio.
 - Tailscale: integrazione opzionale tramite `tailscale status --json` e `tailscale serve --bg --https=443`, senza dipendenze aggiuntive e senza Funnel. Il proxy punta esclusivamente al server HTTP loopback; la regola HTTPS viene disattivata alla chiusura. L'eventuale eseguibile può essere indicato con `ONAIR_TAILSCALE_PATH`, usata anche dagli E2E per isolare il servizio reale.

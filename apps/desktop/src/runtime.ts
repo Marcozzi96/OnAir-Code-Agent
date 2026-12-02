@@ -1,9 +1,16 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export function resolveNodeRuntimePath(): string {
+export function resolveNodeRuntimePath(
+  resourcesPath = process.resourcesPath,
+  packaged = false,
+  platform = process.platform,
+): string {
+  const executable = platform === "win32" ? "node.exe" : "node";
+  if (packaged) {
+    return join(resourcesPath, "node-runtime", executable);
+  }
   const packagePath = fileURLToPath(import.meta.resolve("node/package.json"));
-  const executable = process.platform === "win32" ? "node.exe" : "node";
   return join(dirname(packagePath), "bin", executable);
 }
 
