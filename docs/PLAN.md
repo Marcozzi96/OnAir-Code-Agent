@@ -146,6 +146,8 @@ Ogni comportamento viene implementato con il ciclo red-green-refactor definito i
 
 **Uscita:** un scenario reale può completare una conversazione e riprenderla senza UI web.
 
+**Stato:** completata. L'adapter RPC avvia e arresta pi, normalizza prompt e streaming, gestisce stop/steer/follow-up e richieste interattive, elenca e riprende le sessioni persistenti e traduce crash ed errori provider negli errori condivisi. I test di contratto usano un trasporto fake; la smoke avvia pi reale con un provider OpenAI-compatibile locale e verifica conversazione streaming, richiesta nativa, persistenza e ripresa senza UI né credenziali esterne. La verifica con provider esterni resta coperta dalle milestone di configurazione ed end-to-end.
+
 ### M3 — Server locale e sincronizzazione
 
 - Generazione del token, pairing con cookie e redirect senza token.

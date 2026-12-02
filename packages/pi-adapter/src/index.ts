@@ -3,6 +3,10 @@ import type { CoreEvent, OnAirErrorCode } from "@onair/core";
 export interface PiSessionSummary {
   sessionId: string;
   workspace: string;
+  name?: string;
+  firstMessage?: string;
+  createdAt?: string;
+  modifiedAt?: string;
 }
 
 export interface PiSessionOptions {
@@ -41,3 +45,6 @@ export class PiAdapterError extends Error {
     this.code = code;
   }
 }
+
+export * from "./rpc-transport.ts";
+export * from "./rpc-adapter.ts";
