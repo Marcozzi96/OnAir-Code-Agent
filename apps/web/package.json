@@ -6,6 +6,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && vite build",
     "test": "node --test test/*.test.ts",
+    "test:e2e": "npm run build --workspace @onair/server && npm run build && playwright test",
     "typecheck": "tsc -p tsconfig.json",
     "dev": "vite"
   },
@@ -14,6 +15,9 @@
     "lit": "3.3.3"
   },
   "devDependencies": {
+    "@onair/pi-adapter": "0.1.0",
+    "@onair/server": "0.1.0",
+    "@playwright/test": "1.65.2",
     "vite": "8.4.1"
   }
 }

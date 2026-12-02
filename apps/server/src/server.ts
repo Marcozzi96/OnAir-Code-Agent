@@ -1,6 +1,9 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { extname, resolve, sep } from "node:path";
 import type { Duplex } from "node:stream";
+import { fileURLToPath } from "node:url";
 
 import {
   ContractError,
@@ -23,6 +26,7 @@ export interface OnAirServerOptions {
   port?: number;
   token?: string;
   allowedHosts?: readonly string[];
+  webRoot?: string;
 }
 
 export class ServerStartError extends Error {
@@ -40,6 +44,7 @@ export class OnAirServer {
   readonly #requestedPort: number;
   readonly #allowedHosts: Set<string>;
   readonly #pairingToken: string;
+  readonly #webRoot: string;
   readonly #associations = new Set<string>();
   readonly #coordinator: SessionCoordinator;
   readonly #http: Server;
@@ -52,6 +57,7 @@ export class OnAirServer {
     this.#host = options.host ?? "127.0.0.1";
     this.#requestedPort = options.port ?? 0;
     this.#pairingToken = options.token ?? randomBytes(32).toString("base64url");
+    this.#webRoot = resolve(options.webRoot ?? defaultWebRoot());
     this.#allowedHosts = new Set([
       "127.0.0.1",
       "localhost",
@@ -175,14 +181,8 @@ export class OnAirServer {
       return;
     }
 
-    if (url.pathname === "/" && request.method === "GET") {
-      response.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
-      response.end("OnAir è in esecuzione.\n");
-      return;
-    }
-
     if (!url.pathname.startsWith("/api/")) {
-      sendJson(response, 404, { error: "Risorsa non trovata" });
+      await this.#serveWebApp(request, response, url.pathname);
       return;
     }
     if (!this.#isAssociated(request)) {
@@ -215,6 +215,44 @@ export class OnAirServer {
       return;
     }
     sendJson(response, 404, { error: "API non trovata" });
+  }
+
+  async #serveWebApp(request: IncomingMessage, response: ServerResponse, pathname: string): Promise<void> {
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      sendJson(response, 405, { error: "Metodo non consentito" });
+      return;
+    }
+    let decodedPath: string;
+    try {
+      decodedPath = decodeURIComponent(pathname);
+    } catch {
+      sendJson(response, 400, { error: "Percorso non valido" });
+      return;
+    }
+    if (decodedPath.includes("\0")) {
+      sendJson(response, 400, { error: "Percorso non valido" });
+      return;
+    }
+    const filePath = resolve(this.#webRoot, `.${decodedPath === "/" ? "/index.html" : decodedPath}`);
+    if (filePath !== this.#webRoot && !filePath.startsWith(`${this.#webRoot}${sep}`)) {
+      sendJson(response, 403, { error: "Percorso non consentito" });
+      return;
+    }
+    try {
+      const body = await readFile(filePath);
+      response.writeHead(200, {
+        "Content-Type": contentType(filePath),
+        "Content-Length": body.length,
+        "X-Content-Type-Options": "nosniff",
+      });
+      response.end(request.method === "HEAD" ? undefined : body);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT" || (error as NodeJS.ErrnoException).code === "EISDIR") {
+        sendJson(response, 404, { error: "Risorsa non trovata" });
+        return;
+      }
+      throw error;
+    }
   }
 
   #handleUpgrade(request: IncomingMessage, socket: Duplex, head: Buffer): void {
@@ -316,6 +354,27 @@ export class OnAirServer {
     }
     const normalized = normalizeError(error);
     sendJson(response, errorStatus(normalized.code), { error: normalized });
+  }
+}
+
+function defaultWebRoot(): string {
+  const moduleDirectory = fileURLToPath(new URL(".", import.meta.url));
+  const compiled = moduleDirectory.endsWith(`${sep}dist${sep}src${sep}`);
+  const serverRoot = resolve(moduleDirectory, compiled ? "../.." : "..");
+  return resolve(serverRoot, "../web/dist");
+}
+
+function contentType(filePath: string): string {
+  switch (extname(filePath).toLowerCase()) {
+    case ".html": return "text/html; charset=utf-8";
+    case ".js": return "text/javascript; charset=utf-8";
+    case ".css": return "text/css; charset=utf-8";
+    case ".json": return "application/json; charset=utf-8";
+    case ".webmanifest": return "application/manifest+json; charset=utf-8";
+    case ".png": return "image/png";
+    case ".svg": return "image/svg+xml";
+    case ".woff2": return "font/woff2";
+    default: return "application/octet-stream";
   }
 }
 

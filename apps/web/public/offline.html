@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1015" />
+    <title>OnAir — Offline</title>
+    <style>
+      :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0b1015; color: #e8edf2; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; }
+      main { max-width: 480px; padding: 40px 28px; text-align: center; }
+      .mark { width: 54px; height: 54px; margin: 0 auto 24px; border: 10px solid #58d7bb; border-radius: 50%; }
+      h1 { font-size: 32px; margin-bottom: 12px; }
+      p { color: #a5b2bd; line-height: 1.6; }
+      button { margin-top: 16px; padding: 12px 20px; border: 0; border-radius: 8px; background: #58d7bb; color: #07261f; font: inherit; font-weight: 700; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark" aria-hidden="true"></div>
+      <h1>Sei offline</h1>
+      <p>OnAir non può raggiungere il server. La chat è sospesa: riconnettiti alla stessa rete e riprova.</p>
+      <button type="button" onclick="location.reload()">Riprova</button>
+    </main>
+  </body>
+</html>
