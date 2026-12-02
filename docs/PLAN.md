@@ -4,7 +4,7 @@
 
 OnAir è un'applicazione desktop Windows e Linux che integra [pi](https://pi.dev/) e un server web locale. Dall'interfaccia desktop mostra URL e QR code per controllare pi da più dispositivi tramite una web app condivisa.
 
-Lo stack di riferimento è Node.js 26+, TypeScript strict, ECMAScript modules e npm workspaces. L'integrazione preferita con pi è il suo SDK; RPC resta un'alternativa se il packaging o i contratti dell'SDK non risultano adeguati.
+Lo stack di riferimento è Node.js 26+, TypeScript strict, ECMAScript modules e npm workspaces. L'integrazione con pi usa RPC per il controllo della sessione e le richieste interattive, affiancato dalle API SDK per la gestione delle sessioni.
 
 ## 2. Ambito del MVP
 
@@ -72,7 +72,7 @@ Desktop OnAir ── avvio/arresto/config       ▼
 - **Server:** HTTP, WebSocket, pairing, coordinamento della sessione attiva, sincronizzazione dei client e integrazione Tailscale.
 - **Web/PWA:** interfaccia condivisa, senza accesso diretto a pi. Il framework UI e il test runner saranno scelti nella fase di fondazione.
 - **Core:** contratti, comandi, eventi ed errori condivisi, senza dipendenze dai runtime applicativi.
-- **Pi adapter:** interfaccia interna stabile e implementazione SDK; isola streaming, cronologia, steer/follow-up/stop e richieste native.
+- **Pi adapter:** interfaccia interna stabile e implementazione SDK/RPC; isola streaming, cronologia, steer/follow-up/stop e richieste native.
 
 Pi resta la fonte di verità per la cronologia delle sessioni. OnAir conserva soltanto configurazione e metadati strettamente necessari.
 
@@ -131,6 +131,8 @@ Ogni comportamento viene implementato con il ciclo red-green-refactor definito i
 - Definire un fake dell'adattatore pi per i test deterministici.
 
 **Uscita:** toolchain operativa, decisioni tecniche registrate e contratti verificati.
+
+**Stato:** completata. Gli spike automatici usano Node 26.14.0 e non richiedono credenziali. Il pacchetto Windows unpacked è stato avviato con runtime Node 26 e SDK pi inclusi. Installer, packaging Linux e conversazione con un provider reale restano alle milestone successive.
 
 ### M2 — Integrazione pi
 
@@ -227,16 +229,18 @@ Il MVP è accettabile quando un utente può:
 
 ## 8. Decisioni ancora aperte
 
-Le seguenti decisioni appartengono a M1 e non devono essere anticipate aggiungendo dipendenze:
+Le seguenti decisioni non bloccano il proseguimento delle milestone:
 
-- Conferma di Electron come shell desktop.
-- Framework della web app e strategia di build della PWA.
-- SDK diretto oppure RPC come integrazione finale di pi.
-- Formato degli installer e distribuzioni Linux supportate inizialmente.
+- Formato degli installer e distribuzioni Linux supportate inizialmente, da confermare entro M7.
+- Ottimizzazione ASAR e firma dei pacchetti, da affrontare nel packaging finale di M7.
 
 ## 9. Decisioni tecniche registrate
 
-- Runtime di riferimento: Node.js 26 LTS, verificato inizialmente con 26.14.0.
+- Runtime di riferimento: Node.js 26 LTS, verificato con 26.14.0. Il pacchetto npm `node` fornisce il runtime incluso; Electron 45.6.0 contiene Node 24.23.0 e quindi viene usato soltanto per la shell.
 - Linguaggio e build: TypeScript 7 in modalità strict ed ECMAScript modules.
-- Test di unità e contratto: `node:test`, con esecuzione diretta dei sorgenti TypeScript tramite Node.js.
-- I framework desktop e web restano subordinati agli spike di M1.
+- Test di unità, contratto e spike: `node:test`, con esecuzione diretta dei sorgenti TypeScript tramite Node.js. Gli scenari browser ed end-to-end verranno aggiunti con i rispettivi flussi utente.
+- Integrazione pi: `@earendil-works/pi-coding-agent` 1.7.0. Lo spike SDK verifica avvio, eventi, persistenza, elenco e riapertura delle sessioni; lo spike RPC verifica una conferma `extension_ui_request`/`extension_ui_response`. L'adapter userà quindi RPC per il runtime interattivo e le API SDK per le sessioni.
+- Desktop: Electron 45.6.0 ed electron-builder 26.18.0. La prova `package:spike` genera e avvia un'applicazione Windows unpacked con Node 26 e pi inclusi. `asar: false` è una semplificazione limitata allo spike.
+- Web: Lit 3.3.3 e Vite 8.4.1. La PWA userà manifest e service worker espliciti, senza cache di token, conversazioni o risposte AI; la loro implementazione appartiene a M4.
+- Dipendenze: override di `cross-spawn` 7.1.0 e `minimatch` 11.0.10 per l'albero production di pi; `npm audit --omit=dev` è pulito. L'audit completo segnala ancora vulnerabilità nelle dipendenze di sviluppo di electron-builder, da riesaminare entro M7.
+- Prove riproducibili: `packages/pi-adapter/test/pi-sdk-spike.test.ts` e `apps/desktop/test/runtime.test.ts`; la smoke del pacchetto usa `ONAIR_PACKAGING_SMOKE` per salvare il risultato senza registrare credenziali.

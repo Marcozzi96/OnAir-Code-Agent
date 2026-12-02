@@ -2,5 +2,37 @@
   "name": "@onair/desktop",
   "version": "0.1.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "main": "dist/src/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "electron .",
+    "package:spike": "npm run build && electron-builder --win dir"
+  },
+  "build": {
+    "appId": "dev.onair.desktop",
+    "productName": "OnAir",
+    "asar": false,
+    "npmRebuild": false,
+    "directories": {
+      "output": "out"
+    },
+    "files": [
+      "dist/src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": ["dir"]
+    }
+  },
+  "devDependencies": {
+    "electron": "45.6.0",
+    "electron-builder": "26.18.0"
+  },
+  "dependencies": {
+    "@onair/pi-adapter": "0.1.0",
+    "node": "26.14.0"
+  }
 }

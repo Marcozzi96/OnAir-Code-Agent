@@ -11,7 +11,8 @@
     "./testing": {
       "types": "./src/testing.ts",
       "import": "./dist/src/testing.js"
-    }
+    },
+    "./packaging-worker": "./packaging/pi-worker.mjs"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -19,6 +20,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@earendil-works/pi-coding-agent": "1.7.0",
     "@onair/core": "0.1.0"
   }
 }

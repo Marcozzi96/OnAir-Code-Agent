@@ -2,5 +2,18 @@
   "name": "@onair/web",
   "version": "0.1.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && vite build",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "@onair/core": "0.1.0",
+    "lit": "3.3.3"
+  },
+  "devDependencies": {
+    "vite": "8.4.1"
+  }
 }
