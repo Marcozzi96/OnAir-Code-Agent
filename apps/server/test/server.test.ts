@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { request, type IncomingHttpHeaders } from "node:http";
 import test from "node:test";
 
 import type { CoreEvent } from "@onair/core";
@@ -22,6 +23,20 @@ async function pair(server: OnAirServer): Promise<string> {
   const cookie = response.headers.get("set-cookie")?.split(";", 1)[0];
   assert.ok(cookie);
   return cookie;
+}
+
+function requestWithHeaders(
+  url: string,
+  headers: Record<string, string>,
+): Promise<{ status: number; headers: IncomingHttpHeaders }> {
+  return new Promise((resolve, reject) => {
+    const outgoing = request(url, { headers }, (response) => {
+      response.resume();
+      response.on("end", () => resolve({ status: response.statusCode ?? 0, headers: response.headers }));
+    });
+    outgoing.once("error", reject);
+    outgoing.end();
+  });
 }
 
 async function openClient(server: OnAirServer, cookie: string): Promise<WebSocket> {
@@ -108,6 +123,33 @@ test("il pairing usa un cookie associato e rimuove il token con un redirect", as
     `${restarted.baseUrl}/pair?token=${encodeURIComponent(server.pairingToken)}`,
     { redirect: "manual" },
   )).status, 403);
+});
+
+test("il pairing tramite Tailscale accetta l'origine HTTPS e imposta un cookie Secure", async (t) => {
+  const server = await startServer(t);
+  server.enableTailscaleHost("desktop.example.ts.net");
+
+  const pairingUrl = server.pairingUrlFor("https://desktop.example.ts.net");
+  assert.equal(
+    pairingUrl,
+    `https://desktop.example.ts.net/pair?token=${encodeURIComponent(server.pairingToken)}`,
+  );
+  const headers = {
+    host: "desktop.example.ts.net",
+    origin: "https://desktop.example.ts.net",
+  };
+  const response = await requestWithHeaders(
+    `${server.baseUrl}/pair?token=${encodeURIComponent(server.pairingToken)}`,
+    headers,
+  );
+
+  assert.equal(response.status, 302);
+  const setCookie = response.headers["set-cookie"]?.[0];
+  assert.ok(setCookie);
+  assert.match(setCookie, /Secure/i);
+  const cookie = setCookie.split(";", 1)[0]!;
+  const session = await requestWithHeaders(`${server.baseUrl}/api/session`, { ...headers, cookie });
+  assert.equal(session.status, 200);
 });
 
 test("il binding locale segnala un conflitto di porta senza sostituire il server attivo", async (t) => {

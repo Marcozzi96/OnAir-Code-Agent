@@ -60,6 +60,8 @@ async function createHarness(t: test.TestContext) {
       const id = servers.length + 1;
       const server = {
         pairingUrl: `http://127.0.0.1:${4100 + id}/pair?token=token-${id}`,
+        localPairingUrl: `http://127.0.0.1:${4100 + id}/pair?token=token-${id}`,
+        tailscale: { status: "unavailable" as const, diagnostic: "Tailscale non disponibile; uso HTTP locale." },
         closeCalls: 0,
         async close() {
           this.closeCalls += 1;
@@ -97,6 +99,9 @@ test("il server parte soltanto dopo il test funzionale e la configurazione viene
   assert.deepEqual(providerManager.tests[0], { workspace: root, provider: "test-provider", model: "test-model" });
   assert.equal(servers.length, 1);
   assert.equal(state.pairingUrl, servers[0]?.pairingUrl);
+  assert.equal(state.localPairingUrl, servers[0]?.localPairingUrl);
+  assert.equal(state.tailscale?.status, "unavailable");
+  assert.match(state.tailscale?.diagnostic ?? "", /HTTP locale/);
   assert.match(state.qrCode ?? "", /^data:image\/png;base64,/);
   assert.equal((await store.load()).workspace, root);
 });

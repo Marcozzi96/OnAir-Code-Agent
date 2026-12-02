@@ -33,6 +33,7 @@ const authPromptSelect = byId<HTMLSelectElement>("auth-prompt-select");
 const errorElement = byId<HTMLParagraphElement>("error");
 const statusElement = byId<HTMLParagraphElement>("status");
 const pairingUrlInput = byId<HTMLInputElement>("pairing-url");
+const localPairingUrlInput = byId<HTMLInputElement>("local-pairing-url");
 const qrCodeImage = byId<HTMLImageElement>("qr-code");
 
 let providers: readonly PiProviderDescriptor[] = [];
@@ -136,6 +137,11 @@ function applyState(state: DesktopState): void {
     statusElement.textContent = "Server e pi sono attivi.";
     pairingUrlInput.value = state.pairingUrl ?? "";
     qrCodeImage.src = state.qrCode ?? "";
+    byId("connection-info").textContent = state.tailscale?.diagnostic
+      ?? "Server disponibile tramite HTTP locale.";
+    const showLocalFallback = state.tailscale?.status === "ready" && state.localPairingUrl !== undefined;
+    byId("local-fallback").hidden = !showLocalFallback;
+    localPairingUrlInput.value = showLocalFallback ? state.localPairingUrl ?? "" : "";
     byId("ready-workspace").textContent = state.configuration.workspace ?? "";
   }
 }

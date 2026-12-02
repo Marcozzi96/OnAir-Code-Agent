@@ -66,6 +66,12 @@
       <section id="ready" aria-labelledby="ready-title" hidden>
         <h2 id="ready-title">Server attivo</h2>
         <p id="ready-workspace" class="workspace-path"></p>
+        <p id="connection-info" class="message" role="status"></p>
+        <div id="local-fallback" hidden>
+          <label for="local-pairing-url">Fallback HTTP locale</label>
+          <input id="local-pairing-url" type="text" readonly>
+          <p class="hint">Disponibile su questo computer. Per gli altri dispositivi usa l’URL HTTPS Tailscale.</p>
+        </div>
         <div class="dashboard">
           <div>
             <label for="pairing-url">URL di associazione</label>

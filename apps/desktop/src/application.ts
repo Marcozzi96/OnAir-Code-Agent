@@ -1,5 +1,6 @@
 import { stat } from "node:fs/promises";
 
+import type { TailscaleConnection } from "@onair/server";
 import type {
   PiAuthMethod,
   PiProviderAuthInteraction,
@@ -17,6 +18,8 @@ import {
 
 export interface DesktopServer {
   readonly pairingUrl: string;
+  readonly localPairingUrl?: string;
+  readonly tailscale?: TailscaleConnection;
   close(): Promise<void>;
 }
 
@@ -28,6 +31,8 @@ export interface DesktopState {
   providers: readonly PiProviderDescriptor[];
   error?: string;
   pairingUrl?: string;
+  localPairingUrl?: string;
+  tailscale?: TailscaleConnection;
   qrCode?: string;
 }
 
@@ -123,6 +128,8 @@ export class DesktopApplication {
         configuration,
         providers: this.#state.providers,
         pairingUrl: server.pairingUrl,
+        ...(server.localPairingUrl === undefined ? {} : { localPairingUrl: server.localPairingUrl }),
+        ...(server.tailscale === undefined ? {} : { tailscale: server.tailscale }),
         qrCode,
       });
     } catch (error) {

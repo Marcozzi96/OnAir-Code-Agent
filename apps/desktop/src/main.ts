@@ -5,7 +5,7 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { OnAirServer } from "@onair/server";
+import { OnAirServer, TailscaleService } from "@onair/server";
 import { SdkPiProviderManager, type PiAuthPrompt, type PiProviderSelection } from "@onair/pi-adapter";
 import { app, BrowserWindow, clipboard, dialog, ipcMain, shell } from "electron";
 import { toDataURL } from "qrcode";
@@ -13,6 +13,7 @@ import { toDataURL } from "qrcode";
 import { DesktopApplication, type DesktopState } from "./application.ts";
 import { DesktopConfigurationStore } from "./configuration.ts";
 import { resolveNodeRuntimePath, resolvePiWorkerPath, resolveWebRoot } from "./runtime.ts";
+import { exposeWithTailscale } from "./tailscale-server.ts";
 
 interface SmokeResult {
   type: "ready";
@@ -103,7 +104,7 @@ async function startDesktop(): Promise<void> {
       });
       try {
         await server.listen();
-        return server;
+        return await exposeWithTailscale(server, new TailscaleService());
       } catch (error) {
         await server.close().catch(() => {});
         throw error;

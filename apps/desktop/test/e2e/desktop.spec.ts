@@ -42,6 +42,7 @@ async function launch(userData: string): Promise<ElectronApplication> {
     env: {
       ...process.env,
       ONAIR_USER_DATA_DIR: userData,
+      ONAIR_TAILSCALE_PATH: process.env.ONAIR_TAILSCALE_PATH ?? "onair-tailscale-unavailable",
       ...(executablePath === undefined
         ? { ONAIR_WEB_ROOT: fileURLToPath(new URL("../../../web/dist/", import.meta.url)) }
         : {}),
@@ -157,6 +158,8 @@ test("procedura guidata, chat reale, riavvio con nuovo token e arresto alla chiu
     await window.getByRole("button", { name: "Testa e avvia" }).click();
     await expect(window.getByRole("heading", { name: "Server attivo" })).toBeVisible({ timeout: 30_000 });
     await expect(window.getByRole("img", { name: "QR code di associazione" })).toHaveAttribute("src", /^data:image\/png;base64,/);
+    await expect(window.locator("#connection-info")).toContainText("Tailscale non disponibile; uso HTTP locale.");
+    await expect(window.locator("#local-fallback")).toBeHidden();
     const firstPairingUrl = await window.getByLabel("URL di associazione").inputValue();
 
     browserContext = await chromium.launchPersistentContext(join(root, "browser-profile"), {

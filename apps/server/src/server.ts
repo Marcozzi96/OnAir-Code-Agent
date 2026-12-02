@@ -43,6 +43,7 @@ export class OnAirServer {
   readonly #host: string;
   readonly #requestedPort: number;
   readonly #allowedHosts: Set<string>;
+  readonly #secureHosts = new Set<string>();
   readonly #pairingToken: string;
   readonly #webRoot: string;
   readonly #associations = new Set<string>();
@@ -106,7 +107,25 @@ export class OnAirServer {
   }
 
   get pairingUrl(): string {
-    return `${this.baseUrl}/pair?token=${encodeURIComponent(this.#pairingToken)}`;
+    return this.pairingUrlFor(this.baseUrl);
+  }
+
+  pairingUrlFor(origin: string): string {
+    const url = new URL(origin);
+    if ((url.protocol !== "http:" && url.protocol !== "https:") || url.origin !== origin.replace(/\/$/, "")) {
+      throw new Error("Origine pubblica non valida");
+    }
+    return `${url.origin}/pair?token=${encodeURIComponent(this.#pairingToken)}`;
+  }
+
+  enableTailscaleHost(hostname: string): void {
+    const normalized = hostname.toLowerCase();
+    const url = new URL(`https://${normalized}`);
+    if (url.hostname !== normalized || url.port.length > 0) {
+      throw new Error("Hostname Tailscale non valido");
+    }
+    this.#allowedHosts.add(normalized);
+    this.#secureHosts.add(normalized);
   }
 
   async listen(): Promise<void> {
@@ -173,9 +192,10 @@ export class OnAirServer {
       }
       const association = randomBytes(32).toString("base64url");
       this.#associations.add(association);
+      const secure = this.#secureHosts.has(requestHostname(request.headers.host));
       response.writeHead(302, {
         Location: "/",
-        "Set-Cookie": `${COOKIE_NAME}=${association}; Path=/; HttpOnly; SameSite=Strict`,
+        "Set-Cookie": `${COOKIE_NAME}=${association}; Path=/; HttpOnly; SameSite=Strict${secure ? "; Secure" : ""}`,
       });
       response.end();
       return;
@@ -395,6 +415,18 @@ function sendJson(response: ServerResponse, status: number, body: unknown): void
 
 function rejectUpgrade(socket: Duplex, status: number, message: string): void {
   socket.end(`HTTP/1.1 ${status} ${message}\r\nConnection: close\r\n\r\n`);
+}
+
+function requestHostname(hostHeader: string | undefined): string {
+  if (hostHeader === undefined) {
+    return "";
+  }
+  try {
+    const hostname = new URL(`http://${hostHeader}`).hostname.toLowerCase();
+    return hostname.startsWith("[") ? hostname.slice(1, -1) : hostname;
+  } catch {
+    return "";
+  }
 }
 
 function parseCookies(header: string | undefined): Record<string, string> {
