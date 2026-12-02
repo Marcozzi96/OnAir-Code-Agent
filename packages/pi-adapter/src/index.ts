@@ -48,3 +48,4 @@ export class PiAdapterError extends Error {
 
 export * from "./rpc-transport.ts";
 export * from "./rpc-adapter.ts";
+export * from "./provider-manager.ts";

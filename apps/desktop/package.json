@@ -5,11 +5,12 @@
   "type": "module",
   "main": "dist/src/main.js",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node scripts/copy-static.mjs",
     "test": "node --test test/*.test.ts",
+    "test:e2e": "npm run build --workspace @onair/core --workspace @onair/pi-adapter --workspace @onair/server --workspace @onair/web && npm run build && playwright test",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "electron .",
-    "package:spike": "npm run build && electron-builder --win dir"
+    "package:spike": "npm run build --workspace @onair/core --workspace @onair/pi-adapter --workspace @onair/server --workspace @onair/web && npm run build && electron-builder --win dir"
   },
   "build": {
     "appId": "dev.onair.desktop",
@@ -19,20 +20,33 @@
     "directories": {
       "output": "out"
     },
+    "extraResources": [
+      {
+        "from": "../web/dist",
+        "to": "web"
+      }
+    ],
     "files": [
       "dist/src/**/*",
       "package.json"
     ],
     "win": {
-      "target": ["dir"]
+      "target": [
+        "dir"
+      ]
     }
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/qrcode": "1.5.6",
     "electron": "45.6.0",
     "electron-builder": "26.18.0"
   },
   "dependencies": {
     "@onair/pi-adapter": "0.1.0",
-    "node": "26.14.0"
+    "@onair/server": "0.1.0",
+    "@onair/web": "0.1.0",
+    "node": "26.14.0",
+    "qrcode": "1.5.4"
   }
 }

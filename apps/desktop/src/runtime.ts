@@ -10,3 +10,12 @@ export function resolveNodeRuntimePath(): string {
 export function resolvePiWorkerPath(): string {
   return fileURLToPath(import.meta.resolve("@onair/pi-adapter/packaging-worker"));
 }
+
+export function resolveWebRoot(resourcesPath = process.resourcesPath, packaged = false): string {
+  if (process.env.ONAIR_WEB_ROOT !== undefined) {
+    return process.env.ONAIR_WEB_ROOT;
+  }
+  return packaged
+    ? join(resourcesPath, "web")
+    : fileURLToPath(new URL("../../web/dist/", import.meta.url));
+}

@@ -185,6 +185,8 @@ Ogni comportamento viene implementato con il ciclo red-green-refactor definito i
 
 **Uscita:** primo avvio completo dall'installazione alla chat e riavvio con nuovo token.
 
+**Stato:** completata. La shell Electron verifica il runtime incluso, guida la scelta di workspace, provider, modello e metodo di accesso e usa le API di pi per OAuth/API key. Il server si avvia soltanto dopo un prompt funzionale completato; la dashboard mostra stato, workspace, URL, QR e copia/apertura del collegamento. La configurazione OnAir conserva soltanto device ID e selezioni non sensibili, mentre le credenziali restano nell'agent dir di pi. Gli scenari E2E eseguono sia i sorgenti sia `OnAir.exe` unpacked con un provider OpenAI-compatibile locale e verificano configurazione, chat reale, riavvio con nuovo token, arresto alla chiusura e assenza di segreti nei file OnAir. L'accesso con provider esterni rientra nelle prove end-to-end di M7.
+
 ### M6 — Tailscale HTTPS
 
 - Rilevamento dello stato Tailscale senza renderlo un prerequisito.
@@ -244,10 +246,10 @@ Le seguenti decisioni non bloccano il proseguimento delle milestone:
 
 - Runtime di riferimento: Node.js 26 LTS, verificato con 26.14.0. Il pacchetto npm `node` fornisce il runtime incluso; Electron 45.6.0 contiene Node 24.23.0 e quindi viene usato soltanto per la shell.
 - Linguaggio e build: TypeScript 7 in modalità strict ed ECMAScript modules.
-- Test di unità, contratto e spike: `node:test`, con esecuzione diretta dei sorgenti TypeScript tramite Node.js. Gli scenari browser usano Playwright 1.65.2 e Chromium contro il server reale con adapter fake; `npm run test:e2e` esegue la build necessaria e avvia i test dalla radice.
+- Test di unità, contratto e spike: `node:test`, con esecuzione diretta dei sorgenti TypeScript tramite Node.js. Gli scenari browser usano Playwright 1.65.2 e Chromium contro il server reale con adapter fake; lo scenario desktop avvia Electron con pi reale e un provider OpenAI-compatibile locale. `npm run test:e2e` esegue le build necessarie e avvia i test dalla radice.
 - Integrazione pi: `@earendil-works/pi-coding-agent` 1.7.0. Lo spike SDK verifica avvio, eventi, persistenza, elenco e riapertura delle sessioni; lo spike RPC verifica una conferma `extension_ui_request`/`extension_ui_response`. L'adapter userà quindi RPC per il runtime interattivo e le API SDK per le sessioni.
-- Desktop: Electron 45.6.0 ed electron-builder 26.18.0. La prova `package:spike` genera e avvia un'applicazione Windows unpacked con Node 26 e pi inclusi. `asar: false` è una semplificazione limitata allo spike.
+- Desktop: Electron 45.6.0 ed electron-builder 26.18.0. La prova `package:spike` genera e avvia un'applicazione Windows unpacked con Node 26 e pi inclusi. `asar: false` è una semplificazione limitata allo spike. La procedura guidata usa HTML/CSS/TypeScript locali, preload IPC con `contextIsolation` e `nodeIntegration: false`, `qrcode` 1.5.4 e il provider manager di `pi-adapter`; la build web viene copiata in `resources/web`.
 - Web: Lit 3.3.3 e Vite 8.4.1. La PWA usa manifest e service worker espliciti; la cache contiene soltanto app shell e asset statici, mai token, pairing, API, conversazioni o risposte AI.
 - Server: API HTTP basate su `node:http`, WebSocket tramite `ws` 8.23.1 e distribuzione della build web da `webRoot` (predefinito `apps/web/dist`). Il coordinatore serializza i comandi, mantiene lo snapshot condiviso e ignora gli eventi tardivi delle sessioni sostituite; il pairing e le associazioni restano in memoria e vengono invalidati a ogni riavvio.
 - Dipendenze: override di `cross-spawn` 7.1.0 e `minimatch` 11.0.10 per l'albero production di pi; `npm audit --omit=dev` è pulito. L'audit completo segnala ancora vulnerabilità nelle dipendenze di sviluppo di electron-builder, da riesaminare entro M7.
-- Prove riproducibili: `packages/pi-adapter/test/pi-sdk-spike.test.ts` e `apps/desktop/test/runtime.test.ts`; la smoke del pacchetto usa `ONAIR_PACKAGING_SMOKE` per salvare il risultato senza registrare credenziali.
+- Prove riproducibili: `packages/pi-adapter/test/pi-sdk-spike.test.ts`, `apps/desktop/test/runtime.test.ts` e `apps/desktop/test/e2e/desktop.spec.ts`; la smoke del pacchetto usa `ONAIR_PACKAGING_SMOKE` per salvare il risultato senza registrare credenziali. Impostando `ONAIR_E2E_EXECUTABLE` sul percorso di `OnAir.exe`, lo scenario desktop verifica il pacchetto unpacked e la sua web app inclusa.

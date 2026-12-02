@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>OnAir</title>
+    <link rel="stylesheet" href="./renderer.css">
+  </head>
+  <body>
+    <main>
+      <header class="brand">
+        <span class="brand-mark" aria-hidden="true">OA</span>
+        <div>
+          <h1>OnAir</h1>
+          <p>Il tuo workspace pi, su ogni dispositivo.</p>
+        </div>
+      </header>
+
+      <p id="error" class="message error" role="alert" hidden></p>
+      <p id="status" class="message" role="status" aria-live="polite">Verifica di Node 26 e pi inclusi…</p>
+
+      <section id="setup" aria-labelledby="setup-title" hidden>
+        <h2 id="setup-title">Configura OnAir</h2>
+        <p class="intro">Scegli il workspace e verifica il provider prima di aprire la dashboard.</p>
+        <form id="setup-form">
+          <label for="workspace">Workspace</label>
+          <div class="input-action">
+            <input id="workspace" name="workspace" type="text" autocomplete="off" required>
+            <button id="browse-workspace" type="button" class="secondary">Sfoglia</button>
+          </div>
+
+          <label for="provider">Provider</label>
+          <select id="provider" name="provider" required></select>
+
+          <label for="model">Modello</label>
+          <select id="model" name="model" required></select>
+
+          <label for="auth-method">Metodo di accesso</label>
+          <select id="auth-method" name="auth-method"></select>
+          <button id="authenticate" type="button" class="secondary">Configura accesso</button>
+
+          <section id="auth-interaction" class="auth-interaction" aria-label="Accesso al provider" hidden>
+            <div id="auth-events" class="auth-events" aria-live="polite"></div>
+            <div id="auth-prompt-form" hidden>
+              <label id="auth-prompt-label" for="auth-prompt-input"></label>
+              <input id="auth-prompt-input" type="text" autocomplete="off">
+              <select id="auth-prompt-select" hidden></select>
+              <div class="button-row">
+                <button id="submit-auth-prompt" type="button">Invia risposta</button>
+                <button id="cancel-auth-prompt" type="button" class="secondary">Annulla</button>
+              </div>
+            </div>
+          </section>
+
+          <button type="submit" class="primary">Testa e avvia</button>
+        </form>
+      </section>
+
+      <section id="busy" aria-labelledby="busy-title" hidden>
+        <h2 id="busy-title">Verifica del provider</h2>
+        <p id="busy-message">Invio di un prompt di prova al modello…</p>
+        <div class="progress" role="progressbar" aria-label="Operazione in corso"></div>
+      </section>
+
+      <section id="ready" aria-labelledby="ready-title" hidden>
+        <h2 id="ready-title">Server attivo</h2>
+        <p id="ready-workspace" class="workspace-path"></p>
+        <div class="dashboard">
+          <div>
+            <label for="pairing-url">URL di associazione</label>
+            <input id="pairing-url" type="text" readonly>
+            <p class="hint">Il token è valido soltanto per questo avvio. Dopo l’associazione viene rimosso dall’URL.</p>
+            <div class="button-row">
+              <button id="open-chat" class="primary">Apri chat</button>
+              <button id="copy-url" class="secondary">Copia URL</button>
+            </div>
+          </div>
+          <img id="qr-code" width="220" height="220" alt="QR code di associazione">
+        </div>
+        <div class="button-row secondary-actions">
+          <button id="restart" class="secondary">Riavvia server</button>
+          <button id="change-configuration" class="secondary">Modifica configurazione</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./renderer.js"></script>
+  </body>
+</html>
