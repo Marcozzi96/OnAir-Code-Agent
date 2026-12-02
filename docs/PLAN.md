@@ -4,7 +4,7 @@
 
 OnAir è un'applicazione desktop Windows e Linux che integra [pi](https://pi.dev/) e un server web locale. Dall'interfaccia desktop mostra URL e QR code per controllare pi da più dispositivi tramite una web app condivisa.
 
-Lo stack di riferimento è Node.js 24+, TypeScript strict, ECMAScript modules e npm workspaces. L'integrazione preferita con pi è il suo SDK; RPC resta un'alternativa se il packaging o i contratti dell'SDK non risultano adeguati.
+Lo stack di riferimento è Node.js 26+, TypeScript strict, ECMAScript modules e npm workspaces. L'integrazione preferita con pi è il suo SDK; RPC resta un'alternativa se il packaging o i contratti dell'SDK non risultano adeguati.
 
 ## 2. Ambito del MVP
 
@@ -123,7 +123,7 @@ Ogni comportamento viene implementato con il ciclo red-green-refactor definito i
 
 ### M1 — Fondazione tecnica e contratti
 
-- Validare con uno spike l'SDK di pi su Node 24, inclusi avvio, eventi, sessioni e richieste interattive.
+- Validare con uno spike l'SDK di pi su Node 26, inclusi avvio, eventi, sessioni e richieste interattive.
 - Validare il packaging candidato desktop con runtime e pi inclusi.
 - Scegliere shell desktop, framework web e test runner sulla base delle prove.
 - Configurare test, typecheck e build in tutti i workspace.
@@ -231,6 +231,12 @@ Le seguenti decisioni appartengono a M1 e non devono essere anticipate aggiungen
 
 - Conferma di Electron come shell desktop.
 - Framework della web app e strategia di build della PWA.
-- Test runner per unità, integrazione ed end-to-end.
 - SDK diretto oppure RPC come integrazione finale di pi.
 - Formato degli installer e distribuzioni Linux supportate inizialmente.
+
+## 9. Decisioni tecniche registrate
+
+- Runtime di riferimento: Node.js 26 LTS, verificato inizialmente con 26.14.0.
+- Linguaggio e build: TypeScript 7 in modalità strict ed ECMAScript modules.
+- Test di unità e contratto: `node:test`, con esecuzione diretta dei sorgenti TypeScript tramite Node.js.
+- I framework desktop e web restano subordinati agli spike di M1.

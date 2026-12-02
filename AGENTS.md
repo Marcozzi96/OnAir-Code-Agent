@@ -13,7 +13,7 @@ Queste regole si applicano a tutto il repository OnAir.
 
 - Documentazione di progetto e comunicazione con il maintainer in italiano.
 - Identificatori, nomi dei file tecnici e API in inglese.
-- Node.js 24 o successivo, TypeScript strict ed ECMAScript modules.
+- Node.js 26 o successivo, TypeScript strict ed ECMAScript modules.
 - npm workspaces; non introdurre un secondo package manager.
 - Non aggiungere framework o dipendenze prima di averne verificato la necessità e la compatibilità con il progetto.
 
