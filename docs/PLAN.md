@@ -159,6 +159,8 @@ Ogni comportamento viene implementato con il ciclo red-green-refactor definito i
 
 **Uscita:** test di integrazione con più client che osservano e controllano la stessa esecuzione.
 
+**Stato:** completata. Il server genera un nuovo token a ogni avvio, associa i browser con cookie `HttpOnly` e rimuove il token tramite redirect. Le API HTTP e il canale WebSocket condividono una sola sessione, sincronizzano streaming, steer, follow-up, stop e richieste native e recuperano lo snapshot dopo una riconnessione. Origini, workspace, messaggi e associazioni sono validati; il binding predefinito è `127.0.0.1` e i conflitti di porta sono segnalati. I test di integrazione avviano il server reale con più client e verificano anche che la chiusura dei browser non arresti pi e che un riavvio invalidi le associazioni precedenti.
+
 ### M4 — Web app e PWA
 
 - Elenco delle sessioni, nuova sessione e ripresa.
@@ -244,5 +246,6 @@ Le seguenti decisioni non bloccano il proseguimento delle milestone:
 - Integrazione pi: `@earendil-works/pi-coding-agent` 1.7.0. Lo spike SDK verifica avvio, eventi, persistenza, elenco e riapertura delle sessioni; lo spike RPC verifica una conferma `extension_ui_request`/`extension_ui_response`. L'adapter userà quindi RPC per il runtime interattivo e le API SDK per le sessioni.
 - Desktop: Electron 45.6.0 ed electron-builder 26.18.0. La prova `package:spike` genera e avvia un'applicazione Windows unpacked con Node 26 e pi inclusi. `asar: false` è una semplificazione limitata allo spike.
 - Web: Lit 3.3.3 e Vite 8.4.1. La PWA userà manifest e service worker espliciti, senza cache di token, conversazioni o risposte AI; la loro implementazione appartiene a M4.
+- Server: API HTTP basate su `node:http` e WebSocket tramite `ws` 8.23.1. Il coordinatore serializza i comandi, mantiene lo snapshot condiviso e ignora gli eventi tardivi delle sessioni sostituite; il pairing e le associazioni restano in memoria e vengono invalidati a ogni riavvio.
 - Dipendenze: override di `cross-spawn` 7.1.0 e `minimatch` 11.0.10 per l'albero production di pi; `npm audit --omit=dev` è pulito. L'audit completo segnala ancora vulnerabilità nelle dipendenze di sviluppo di electron-builder, da riesaminare entro M7.
 - Prove riproducibili: `packages/pi-adapter/test/pi-sdk-spike.test.ts` e `apps/desktop/test/runtime.test.ts`; la smoke del pacchetto usa `ONAIR_PACKAGING_SMOKE` per salvare il risultato senza registrare credenziali.
